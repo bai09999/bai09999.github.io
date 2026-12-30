@@ -6,20 +6,20 @@
 <title>河马放屁闯关 🦛💨 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#87ceeb;color:#fff;overflow:hidden;touch-action:none}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#aee7ff;color:#234;overflow:hidden;touch-action:none}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
-#hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,0,0,.35);font-size:15px;z-index:5}
+#hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,255,255,.82);color:#1d4d3a;font-size:15px;z-index:5;box-shadow:0 2px 10px rgba(31,120,160,.18)}
 #hud b{font-size:17px}
 #gl{flex:1;position:relative;min-height:0}
 #gl canvas{display:block;width:100%;height:100%}
-#controls{display:flex;gap:10px;padding:10px;background:rgba(0,0,0,.35);z-index:5}
-.fartbtn{flex:1;border:none;border-radius:18px;padding:20px 0;font-size:24px;font-weight:bold;color:#123;background:linear-gradient(#b6f09c,#5ecb4f);box-shadow:0 5px 0 #2e7d32;cursor:pointer;user-select:none}
+#controls{display:flex;gap:10px;padding:12px;background:rgba(255,255,255,.82);z-index:5;box-shadow:0 -2px 10px rgba(31,120,160,.18)}
+.fartbtn{flex:1;border:none;border-radius:26px;padding:26px 0;font-size:27px;font-weight:bold;color:#123;background:linear-gradient(#b6f09c,#5ecb4f);box-shadow:0 5px 0 #2e7d32;cursor:pointer;user-select:none}
 .fartbtn:active,.fartbtn.on{transform:translateY(4px);box-shadow:0 1px 0 #2e7d32;background:linear-gradient(#d9ffb8,#8ee06a)}
 .gasbar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:6px;overflow:hidden}
 .gasbar i{display:block;height:100%;background:#ffe14d;border-radius:4px}
 .btncol{flex:1;display:flex;flex-direction:column}
-#menu{position:fixed;inset:0;background:linear-gradient(#2a9d8f,#0b3d2e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;padding:20px;text-align:center;overflow-y:auto}
-#menu h1{font-size:40px;margin:0;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+#menu{position:fixed;inset:0;background:linear-gradient(#8fdcff 0%,#c9f2e4 55%,#fff3c9 100%);color:#175c40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;padding:20px;text-align:center;overflow-y:auto}
+#menu h1{font-size:42px;margin:0;color:#0e6e8c;text-shadow:0 3px 0 #fff,0 6px 14px rgba(14,110,140,.25)}
 #menu p{margin:0;opacity:.92;line-height:1.6}
 .mbtn{width:min(340px,90vw);border:none;border-radius:16px;padding:15px;font-size:19px;font-weight:bold;cursor:pointer;background:#ffd94d;color:#5a3d00;box-shadow:0 4px 0 #b8860b}
 .mbtn:active{transform:translateY(3px);box-shadow:none}
@@ -29,7 +29,7 @@ body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:
 #roomcode{flex:1;border:none;border-radius:16px;padding:14px;font-size:20px;text-align:center;text-transform:uppercase;letter-spacing:4px;min-width:0}
 #roomrow .mbtn{width:auto;flex:1}
 #lvlrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.lvl{border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:12px;padding:8px 14px;font-size:16px;cursor:pointer}
+.lvl{border:2px solid rgba(23,92,64,.35);background:rgba(255,255,255,.65);color:#175c40;border-radius:12px;padding:8px 14px;font-size:16px;cursor:pointer}
 .lvl.sel{background:#ffd94d;color:#5a3d00;border-color:#ffd94d;font-weight:bold}
 #toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);padding:12px 22px;border-radius:14px;font-size:19px;z-index:20;display:none;text-align:center;max-width:92vw}
 #bigcode{font-size:44px;letter-spacing:8px;font-weight:bold;color:#ffd94d}
@@ -109,13 +109,51 @@ const LEVELS=[
 let levelIdx=0;
 function seededRand(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
 function buildLevel(idx){
- const L=LEVELS[idx],rnd=seededRand(1234+idx*777),obs=[];
- const place=(n,make)=>{for(let i=0;i<n;i++){const y=-(550+rnd()*(L.len-1000));make(y)}};
- place(L.rocks,y=>obs.push({t:'rock',x:(rnd()*2-1)*(L.width/2-50),y,r:26+rnd()*22}));
- place(L.spinners,y=>obs.push({t:'spin',x:(rnd()*2-1)*(L.width/3),y,r:14,len:90+rnd()*35,ph:rnd()*6.28,sp:(rnd()>.5?1:-1)*(.7+rnd()*.6)}));
- place(L.spikes,y=>obs.push({t:'spike',x:(rnd()*2-1)*(L.width/2-75),y,w:95+rnd()*50,h:46}));
- place(L.cliffs,y=>obs.push({t:'cliff',y,h:210,side:rnd()>.5?1:-1,gap:110}));
- place(L.vortex,y=>obs.push({t:'vortex',x:(rnd()*2-1)*(L.width/2-80),y,r:85}));
+ const L=LEVELS[idx],rnd=seededRand(1234+idx*777),obs=[],half=L.width/2,RAFT_R=34;
+ const randY=()=>-(600+rnd()*(L.len-1100));
+ // 1) 先放悬崖，彼此拉开距离
+ const cliffs=[];
+ for(let i=0;i<L.cliffs;i++){
+   let y,tries=0;
+   do{y=randY();tries++}while(tries<60&&cliffs.some(c=>Math.abs(c.y-y)<750));
+   const c={t:'cliff',y,h:210,side:rnd()>.5?1:-1,gap:130};
+   cliffs.push(c);obs.push(c);
+ }
+ // 悬崖窄水道安全走廊：入口前 300、通道内、出口后 260 全程净空，
+ // 横向覆盖整个水道再加木筏半径+余量，任何障碍不得侵入
+ const inCliffCorridor=(x,y,reach)=>{
+   for(const c of cliffs){
+     if(y>c.y+240+reach||y<c.y-c.h-200-reach)continue;
+     const chanC=c.side*(half-c.gap/2);
+     if(Math.abs(x-chanC)<c.gap/2+RAFT_R+18+reach)return true;
+   }
+   return false;
+ };
+ // 障碍之间留可通过间隙：中心距须大于双方reach+木筏直径
+ const tooClose=(x,y,reach)=>{
+   for(const o of obs){
+     if(o.t==='cliff')continue;
+     const or=o.t==='rock'?o.r:o.t==='spike'?o.w/2:o.t==='spin'?o.len*.55:o.r*.55;
+     if(Math.abs(y-o.y)<170&&Math.abs(x-o.x)<reach+or+RAFT_R*2)return true;
+   }
+   return false;
+ };
+ const place=(n,make)=>{
+   for(let i=0;i<n;i++){
+     for(let tries=0;tries<400;tries++){
+       const o=make();
+       const reach=o.t==='rock'?o.r:o.t==='spike'?o.w/2:o.t==='spin'?o.len*.55:o.r*.55;
+       const reachC=o.t==='spin'?o.len:reach; // 木桩臂全长不得扫进水道
+       if(inCliffCorridor(o.x,o.y,reachC))continue;
+       if(tooClose(o.x,o.y,reach))continue;
+       obs.push(o);break;
+     }
+   }
+ };
+ place(L.spikes,()=>({t:'spike',x:(rnd()*2-1)*(half-80),y:randY(),w:90+rnd()*45,h:46}));
+ place(L.spinners,()=>({t:'spin',x:(rnd()*2-1)*(L.width/3),y:randY(),r:14,len:82+rnd()*30,ph:rnd()*6.28,sp:(rnd()>.5?1:-1)*(.7+rnd()*.6)}));
+ place(L.vortex,()=>({t:'vortex',x:(rnd()*2-1)*(half-85),y:randY(),r:85}));
+ place(L.rocks,()=>({t:'rock',x:(rnd()*2-1)*(half-55),y:randY(),r:26+rnd()*20}));
  return{...L,obs,finishY:-L.len};
 }
 
@@ -237,7 +275,7 @@ function refreshBest(){
 // 游戏坐标 -> 3D：X=x/10，Z=y/10（前方为 -Z），Y 向上
 const S=0.1;
 let renderer=null,scene=null,camera=null,raftGroup=null,hippos=[],spinMeshes=[],vortexMeshes=[],waterMat=null,gasPts=null,gasData=[];
-function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.85:r,metalness:0})}
+function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.42:r,metalness:0})}
 function nameSprite(text){
  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
  g.font='bold 34px sans-serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(0,0,0,.65)';
@@ -247,16 +285,16 @@ function nameSprite(text){
 }
 function makeHippo(colorIdx,nick){
  const g=new THREE.Group(),col=COLORS[colorIdx%COLORS.length];
- const body=new THREE.Mesh(new THREE.SphereGeometry(1.05,20,16),mat(col));body.scale.set(1,1.15,.95);body.position.y=1.15;g.add(body);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(1.08,24,18),mat(col));body.scale.set(1.05,1,.98);body.position.y=1.02;g.add(body);
  const belly=new THREE.Mesh(new THREE.SphereGeometry(.78,18,14),mat(0xfff6ec));belly.scale.set(.85,1,.6);belly.position.set(0,1.05,-.62);g.add(belly);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.92,20,16),mat(col));head.position.set(0,2.65,-.1);g.add(head);
- const snout=new THREE.Mesh(new THREE.SphereGeometry(.58,18,14),mat(0xfff6ec));snout.scale.set(1.15,.75,.9);snout.position.set(0,2.42,-.82);g.add(snout);
- [-0.22,0.22].forEach(dx=>{const n=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat(0x333333));n.position.set(dx,2.5,-1.32);g.add(n)});
- [-0.62,0.62].forEach(dx=>{const ear=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),mat(col));ear.position.set(dx,3.42,.05);g.add(ear);
-   const inner=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0xffb7c9));inner.position.set(dx,3.42,-.18);g.add(inner)});
- [-0.36,0.36].forEach(dx=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),mat(0x222222,.3));eye.position.set(dx,2.92,-.88);g.add(eye);
-   const hi=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));hi.position.set(dx+.04,2.98,-.99);g.add(hi)});
- [-0.72,0.72].forEach(dx=>{const bl=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),mat(0xff8fab));bl.scale.set(1,.7,.4);bl.position.set(dx,2.55,-.72);g.add(bl)});
+ const head=new THREE.Mesh(new THREE.SphereGeometry(1.08,26,20),mat(col));head.scale.set(1.08,.96,1);head.position.set(0,2.62,-.08);g.add(head);
+ const snout=new THREE.Mesh(new THREE.SphereGeometry(.62,20,16),mat(0xfff1e6));snout.scale.set(1.2,.78,.92);snout.position.set(0,2.38,-.92);g.add(snout);
+ [-0.22,0.22].forEach(dx=>{const n=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat(0x333333));n.position.set(dx,2.46,-1.46);g.add(n)});
+ [-0.72,0.72].forEach(dx=>{const ear=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),mat(col));ear.position.set(dx,3.5,.02);g.add(ear);
+   const inner=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0xffb7c9));inner.position.set(dx,3.5,-.2);g.add(inner)});
+ [-0.42,0.42].forEach(dx=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),mat(0x222222,.15));eye.scale.set(.85,1.15,.6);eye.position.set(dx,2.95,-1.0);g.add(eye);
+   const hi=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));hi.position.set(dx+.05,3.04,-1.12);g.add(hi)});
+ [-0.86,0.86].forEach(dx=>{const bl=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),mat(0xff8fab,.6));bl.scale.set(1,.68,.35);bl.position.set(dx,2.5,-.8);g.add(bl)});
  [-1.05,1.05].forEach(dx=>{const arm=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(col));arm.scale.set(.7,1.25,.7);arm.position.set(dx,1.35,-.25);arm.rotation.z=dx>0?-.5:.5;g.add(arm)});
  [-0.5,0.5].forEach(dx=>{const leg=new THREE.Mesh(new THREE.SphereGeometry(.36,12,10),mat(col));leg.scale.set(.85,.6,1.2);leg.position.set(dx,.28,-.55);g.add(leg)});
  const tag=nameSprite(nick);tag.position.y=4.35;g.add(tag);
@@ -271,15 +309,16 @@ function makeRaft(){
  }
  [-2.4,2.4].forEach(z=>{const rope=new THREE.Mesh(new THREE.TorusGeometry(3.35,.14,8,28),mat(0xe74c3c));
    rope.rotation.x=Math.PI/2;rope.position.y=.72;rope.scale.set(1,1,.55);rope.position.z=z*.0;g.add(rope)});
- const ring=new THREE.Mesh(new THREE.TorusGeometry(3.55,.42,10,32),mat(0xff6b6b,.6));
- ring.rotation.x=Math.PI/2;ring.position.y=.5;ring.castShadow=true;g.add(ring);
+ for(let i=0;i<14;i++){const seg=new THREE.Mesh(new THREE.TorusGeometry(3.55,.46,10,6,Math.PI*2/14),mat(i%2?0xffffff:0xff5d5d,.38));
+   seg.rotation.x=Math.PI/2;seg.rotation.z=i*Math.PI*2/14;seg.position.y=.5;seg.castShadow=true;g.add(seg)}
  return g;
 }
 function makeTree(rnd){
  const g=new THREE.Group();
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.4,1.8,8),mat(0x7d5227));trunk.position.y=.9;g.add(trunk);
- const c1=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.2,10),mat(0x2e8b57));c1.position.y=3.2;g.add(c1);
- const c2=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.4,10),mat(0x37a568));c2.position.y=4.7;g.add(c2);
+ const greens=[0x2fb457,0x3ec96b,0x27a24b];
+ [[0,3.4,0,1.65],[-.95,2.7,.25,1.05],[.95,2.8,-.2,1.1],[0,4.6,0,1.15]].forEach((p,i)=>{
+   const c=new THREE.Mesh(new THREE.SphereGeometry(p[3],16,12),mat(greens[i%3]));c.position.set(p[0],p[1],p[2]);g.add(c)});
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
  const s=.8+rnd()*.9;g.scale.set(s,s,s);return g;
 }
@@ -297,8 +336,8 @@ function init3D(){
 }
 function buildScene(){
  scene=new THREE.Scene();
- scene.background=new THREE.Color(0x87ceeb);
- scene.fog=new THREE.Fog(0x87ceeb,90,320);
+ scene.background=new THREE.Color(0xaee7ff);
+ scene.fog=new THREE.Fog(0xaee7ff,100,340);
  scene.add(new THREE.HemisphereLight(0xcfefff,0x3d7a4a,.95));
  const sun=new THREE.DirectionalLight(0xfff2cc,1.15);
  sun.position.set(30,55,20);sun.castShadow=true;
@@ -307,13 +346,13 @@ function buildScene(){
  scene.add(sun);scene.userData.sun=sun;
  const half=lvl.width/2,len=lvl.len;
  // 水面
- waterMat=new THREE.MeshStandardMaterial({color:0x1b9bd8,roughness:.35,metalness:.05,transparent:true,opacity:.94});
+ waterMat=new THREE.MeshStandardMaterial({color:0x25b8e8,roughness:.22,metalness:.05,transparent:true,opacity:.94});
  const water=new THREE.Mesh(new THREE.PlaneGeometry(lvl.width*S,(len+500)*S),waterMat);
  water.rotation.x=-Math.PI/2;water.position.set(0,0,(-len/2+80)*S);water.receiveShadow=true;scene.add(water);
  // 两岸草地 + 树
  const rnd=seededRand(99+levelIdx*13);
  [-1,1].forEach(side=>{
-   const bank=new THREE.Mesh(new THREE.BoxGeometry(70,(1.6),(len+500)*S),mat(0x37a568));
+   const bank=new THREE.Mesh(new THREE.BoxGeometry(70,(1.6),(len+500)*S),mat(0x52c96e));
    bank.position.set(side*(half*S+35),.55,(-len/2+80)*S);bank.receiveShadow=true;scene.add(bank);
    const sand=new THREE.Mesh(new THREE.BoxGeometry(3,.5,(len+500)*S),mat(0xf2ddae));
    sand.position.set(side*(half*S+1.2),.28,(-len/2+80)*S);scene.add(sand);
@@ -323,6 +362,12 @@ function buildScene(){
      scene.add(t);
    }
  });
+ // 云朵
+ for(let i=0;i<26;i++){const cl=new THREE.Group();
+   [[0,0,0,2.6],[2.2,-.3,.4,1.8],[-2.2,-.35,-.3,1.7],[.8,.7,-.5,1.6]].forEach(p=>{
+     const m=new THREE.Mesh(new THREE.SphereGeometry(p[3],14,10),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,transparent:true,opacity:.92}));
+     m.position.set(p[0],p[1],p[2]);m.scale.y=.62;cl.add(m)});
+   cl.position.set((rnd()*2-1)*70,26+rnd()*14,(80-rnd()*(len+200))*S);scene.add(cl)}
  // 起点 / 终点拱门
  const arch=(y,c1,c2,label)=>{
    const g=new THREE.Group();
@@ -331,6 +376,9 @@ function buildScene(){
    const bar=new THREE.Mesh(new THREE.BoxGeometry(lvl.width*S+2,1.1,.8),mat(c2));
    bar.position.y=9;bar.castShadow=true;g.add(bar);
    const tag=nameSprite(label);tag.scale.set(9,2.25,1);tag.position.y=11;g.add(tag);
+   [-1,1].forEach(sd=>{[0xff5d8f,0xffd94d,0x4fc3f7].forEach((bc,i)=>{
+     const bal=new THREE.Mesh(new THREE.SphereGeometry(.75,14,12),mat(bc,.3));
+     bal.scale.y=1.18;bal.position.set(sd*half*S+(i-1)*1.1,10.2+(i%2)*.9,0);g.add(bal)})});
    g.position.z=y*S;scene.add(g);
  };
  arch(40,0x2ecc71,0x27ae60,'🚩 起点');

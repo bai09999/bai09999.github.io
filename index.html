@@ -7,60 +7,138 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#aee7ff;color:#234;overflow:hidden;touch-action:none}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
-#hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,255,255,.82);color:#1d4d3a;font-size:15px;z-index:5;box-shadow:0 2px 10px rgba(31,120,160,.18)}
-#hud b{font-size:17px}
-#gl{flex:1;position:relative;min-height:0}
+button{font-family:inherit;cursor:pointer}
+#wrap{position:fixed;inset:0}
+#gl{position:absolute;inset:0}
 #gl canvas{display:block;width:100%;height:100%}
-#controls{display:flex;gap:10px;padding:12px;background:rgba(255,255,255,.82);z-index:5;box-shadow:0 -2px 10px rgba(31,120,160,.18)}
-.fartbtn{flex:1;border:none;border-radius:26px;padding:26px 0;font-size:27px;font-weight:bold;color:#123;background:linear-gradient(#b6f09c,#5ecb4f);box-shadow:0 5px 0 #2e7d32;cursor:pointer;user-select:none}
-.fartbtn:active,.fartbtn.on{transform:translateY(4px);box-shadow:0 1px 0 #2e7d32;background:linear-gradient(#d9ffb8,#8ee06a)}
-.gasbar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:6px;overflow:hidden}
-.gasbar i{display:block;height:100%;background:#ffe14d;border-radius:4px}
-.btncol{flex:1;display:flex;flex-direction:column}
-#menu{position:fixed;inset:0;background:linear-gradient(#8fdcff 0%,#c9f2e4 55%,#fff3c9 100%);color:#175c40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;padding:20px;text-align:center;overflow-y:auto}
-#menu h1{font-size:42px;margin:0;color:#0e6e8c;text-shadow:0 3px 0 #fff,0 6px 14px rgba(14,110,140,.25)}
-#menu p{margin:0;opacity:.92;line-height:1.6}
-.mbtn{width:min(340px,90vw);border:none;border-radius:16px;padding:15px;font-size:19px;font-weight:bold;cursor:pointer;background:#ffd94d;color:#5a3d00;box-shadow:0 4px 0 #b8860b}
-.mbtn:active{transform:translateY(3px);box-shadow:none}
-.mbtn.green{background:#7ee06a;color:#123d0a;box-shadow:0 4px 0 #2e7d32}
-.mbtn.blue{background:#6ec6ff;color:#06304d;box-shadow:0 4px 0 #1565c0}
-#roomrow{display:flex;gap:8px;width:min(340px,90vw)}
-#roomcode{flex:1;border:none;border-radius:16px;padding:14px;font-size:20px;text-align:center;text-transform:uppercase;letter-spacing:4px;min-width:0}
-#roomrow .mbtn{width:auto;flex:1}
-#lvlrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.lvl{border:2px solid rgba(23,92,64,.35);background:rgba(255,255,255,.65);color:#175c40;border-radius:12px;padding:8px 14px;font-size:16px;cursor:pointer}
-.lvl.sel{background:#ffd94d;color:#5a3d00;border-color:#ffd94d;font-weight:bold}
-#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);padding:12px 22px;border-radius:14px;font-size:19px;z-index:20;display:none;text-align:center;max-width:92vw}
-#bigcode{font-size:44px;letter-spacing:8px;font-weight:bold;color:#ffd94d}
+/* ---- HUD ---- */
+#hud{position:absolute;inset:0;z-index:5;pointer-events:none;color:#fff}
+#hudbox{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));background:rgba(18,58,72,.72);border-radius:18px;padding:9px 16px 7px;box-shadow:0 4px 14px rgba(0,60,80,.25)}
+#lvlname{font-size:15px;font-weight:bold;opacity:.95}
+#timer{font-size:34px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+#deathsline{font-size:12px;opacity:.85}
+#progress{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(34vw,300px);height:26px;background:rgba(18,58,72,.45);border-radius:999px}
+#proghippo{position:absolute;left:2%;top:50%;transform:translate(-50%,-54%);font-size:20px;transition:left .2s linear}
+#progflag{position:absolute;right:4px;top:50%;transform:translateY(-54%);font-size:17px}
+#pills{position:absolute;top:calc(50px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.pill{background:rgba(18,58,72,.66);border-radius:999px;padding:5px 13px;font-size:14px;font-weight:bold;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pill i{width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.8)}
+.hudbtns{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px;pointer-events:auto}
+.hudbtns button{width:52px;height:52px;border-radius:50%;border:none;background:rgba(18,58,72,.72);color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(0,60,80,.25)}
+#rescue{position:absolute;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:none;background:rgba(18,58,72,.78);color:#fff;font-size:16px;font-weight:bold;line-height:1.25;pointer-events:auto;box-shadow:0 4px 14px rgba(0,60,80,.3);z-index:7}
+#keyhint{position:absolute;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));width:76px;text-align:right;font-size:15px;font-weight:bold;text-shadow:0 1px 4px rgba(0,60,80,.6)}
+/* ---- 放屁按钮 ---- */
+#controls{position:absolute;left:0;right:0;bottom:0;height:280px;z-index:6;pointer-events:none}
+.btncol{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
+.btncol.left{left:14px;transform:none}
+.btncol.right{left:auto;right:14px;transform:none}
+.gasbar{width:172px;height:12px;background:rgba(255,255,255,.55);border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.btncol.left .gasbar,.btncol.right .gasbar{width:138px}
+.gasbar i{display:block;height:100%;background:linear-gradient(90deg,#8ee06a,#4fbf3a);border-radius:999px}
+.fartbtn{position:relative;width:190px;height:190px;border-radius:50%;border:6px solid rgba(255,255,255,.9);background:radial-gradient(circle at 35% 30%,#b9f58d,#63cc46 65%,#45ad32);color:#fff;box-shadow:0 8px 22px rgba(30,110,40,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none;touch-action:none}
+.fartbtn:active,.fartbtn.on{transform:scale(.95);background:radial-gradient(circle at 35% 30%,#d9ffb8,#7ede57 65%,#4fbf3a)}
+.btncol.left .fartbtn,.btncol.right .fartbtn{width:150px;height:150px}
+.bignick{font-size:15px;font-weight:bold;opacity:.95}
+.bigfart{font-size:46px;font-weight:900;line-height:1.05;text-shadow:0 2px 0 rgba(30,110,40,.5)}
+.btncol.left .bigfart,.btncol.right .bigfart{font-size:35px}
+.bigdir{font-size:16px;font-weight:bold}
+.fartbtn .cdot2{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* ---- 菜单 ---- */
+#menu{position:fixed;inset:0;z-index:10;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:11vh 12px 26px;background:linear-gradient(rgba(140,215,250,.35),rgba(140,215,250,0) 42%)}
+#menu h1{margin:0;font-size:clamp(40px,11vw,58px);font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 3px 0 #2e9e5b,0 6px 0 rgba(46,158,91,.55),0 10px 22px rgba(0,80,60,.35)}
+#subtitle{margin:8px 0 0;font-size:clamp(16px,4.6vw,20px);font-weight:bold;color:#fff;text-shadow:0 2px 6px rgba(0,80,60,.55)}
+.card{margin-top:30px;width:min(560px,96vw);background:rgba(255,255,255,.97);border-radius:28px;padding:20px;box-shadow:0 14px 40px rgba(0,70,90,.28);color:#234}
+#custom{display:flex;align-items:center;gap:10px}
+#custom label{font-size:18px;font-weight:bold;white-space:nowrap}
+#nick{flex:0 0 96px;width:96px;border:none;background:#eef3f6;border-radius:14px;padding:12px 6px;font-size:17px;font-weight:bold;text-align:center;color:#234;min-width:0}
+#colorpick{display:flex;gap:8px;flex:1;justify-content:flex-end}
+.cdot{width:42px;height:42px;border-radius:50%;border:4px solid transparent;cursor:pointer;padding:0;flex:none}
+.cdot.sel{border-color:#234;transform:scale(1.08)}
+#lvlrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.lvl{text-align:left;background:#f4f7f5;border:2px solid transparent;border-radius:16px;padding:12px;color:#234}
+.lvl.sel{background:#e9f7df;border-color:#69c24a}
+.lvl .ln{font-size:18px;font-weight:800}
+.lvl .lt{font-size:13px;color:#678;margin-top:3px}
+.lvl .lb{font-size:14px;font-weight:bold;color:#3d9b4f;margin-top:7px}
+#lvldesc{margin:12px 2px 0;font-size:15px;color:#456;line-height:1.55}
+.online{margin-top:14px;border:2px solid #bfe6c8;background:#f4fbf2;border-radius:20px;padding:14px}
+.online h3{margin:0 0 10px;font-size:18px}
+#btn-create{width:100%;border:none;border-radius:999px;padding:16px;font-size:22px;font-weight:800;color:#fff;background:linear-gradient(#79d957,#4fbf3a);box-shadow:0 5px 0 #2e7d32}
+#btn-create:active{transform:translateY(3px);box-shadow:none}
+#roomrow{display:flex;gap:10px;margin-top:10px}
+#roomcode{flex:1;border:none;border-radius:999px;padding:14px;font-size:19px;text-align:center;text-transform:uppercase;letter-spacing:4px;min-width:0;background:#fff;color:#234}
+#btn-join{width:112px;border:none;border-radius:999px;background:#9fb3ad;color:#fff;font-size:19px;font-weight:800;flex:none}
+#btn-join.ready{background:linear-gradient(#79d957,#4fbf3a)}
+#menustatus{text-align:center;margin-top:8px;font-size:15px;color:#456;min-height:4px}
+#bigcode{font-size:46px;letter-spacing:8px;font-weight:900;color:#2e9e5b}
+.moderow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.modebtn{border:none;border-radius:999px;padding:13px 6px;color:#fff}
+.modebtn b{display:block;font-size:22px}
+.modebtn span{font-size:14px;opacity:.95}
+#btn-ai{background:linear-gradient(#5db9e8,#3798cf);box-shadow:0 5px 0 #1f6f9e}
+#btn-dual{background:linear-gradient(#f7b955,#ef9426);box-shadow:0 5px 0 #b96f12}
+.modebtn:active{transform:translateY(3px);box-shadow:none}
+.cardbottom{display:flex;justify-content:space-between;margin-top:16px}
+.pillbtn{border:none;background:#eef3f6;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:bold;color:#234}
+#helptext{display:none;margin-top:12px;font-size:14px;color:#456;line-height:1.7;background:#f4f7f5;border-radius:14px;padding:12px 14px}
 .small{font-size:13px;opacity:.85}
-#custom{display:flex;gap:8px;align-items:center;width:min(340px,90vw)}
-#nick{flex:1;border:none;border-radius:12px;padding:10px;font-size:16px;text-align:center;min-width:0}
-#colorpick{display:flex;gap:6px}
-.cdot{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
-.cdot.sel{border-color:#fff;transform:scale(1.15)}
-#best{font-size:14px;opacity:.9}
+#toast{position:fixed;top:112px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:12px 22px;border-radius:14px;font-size:19px;z-index:20;display:none;text-align:center;max-width:92vw}
+#pauseOverlay{position:fixed;inset:0;background:rgba(0,40,50,.45);display:none;align-items:center;justify-content:center;z-index:30}
+#pauseOverlay .pcard{background:#fff;border-radius:24px;padding:24px;width:min(320px,88vw);text-align:center;color:#234}
+#pauseOverlay h2{margin:0 0 16px}
+#pauseOverlay button{display:block;width:100%;border:none;border-radius:999px;padding:14px;font-size:19px;font-weight:bold;margin-top:10px}
+#btn-resume{background:linear-gradient(#79d957,#4fbf3a);color:#fff}
+#btn-menu2{background:#eef3f6;color:#234}
+@media(max-width:480px){
+ .card{padding:14px}.cdot{width:35px;height:35px;border-width:3px}#nick{flex-basis:76px;width:76px}
+ .lvl{padding:9px}.lvl .ln{font-size:16px}.lvl .lt{font-size:12px}
+ .fartbtn{width:176px;height:176px}.btncol.left .fartbtn,.btncol.right .fartbtn{width:138px;height:138px}
+ #progress{width:30vw}#pills{top:calc(88px + env(safe-area-inset-top))}
+ #rescue{width:68px;height:68px;font-size:14px}
+}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div id="hud"><span>🦛 <b id="lvlname">第1关</b></span><span>⏱ <b id="timer">0.0</b>s</span><span>↩️ 回起点 <b id="deaths">0</b></span><button id="backbtn" style="border:none;border-radius:10px;padding:6px 12px;font-size:15px">🏠 菜单</button></div>
   <div id="gl"></div>
-  <div id="controls"></div>
+  <div id="hud" style="display:none">
+    <div id="hudbox"><div id="lvlname">第 1 关 · 臭气小溪</div><div id="timer">0:00.0</div><div id="deathsline">回起点 <span id="deaths">0</span> 次</div></div>
+    <div id="progress"><span id="proghippo">🦛</span><span id="progflag">🏁</span></div>
+    <div id="pills"></div>
+    <div class="hudbtns"><button id="hud-sound" title="声音">🔊</button><button id="hud-pause" title="暂停">⏸</button></div>
+    <button id="rescue">求救<br>+5 秒</button>
+    <div id="keyhint">空格键 也能放</div>
+  </div>
+  <div id="controls" style="display:none"></div>
 </div>
 <div id="toast"></div>
+<div id="pauseOverlay"><div class="pcard"><h2>⏸ 暂停啦</h2>
+  <button id="btn-resume">继续漂</button>
+  <button id="btn-menu2">回菜单</button>
+</div></div>
 <div id="menu">
-  <h1>🦛 河马放屁闯关 💨</h1>
-  <p>两只河马站在同一张圆形木筏上，靠放屁推进和转向！<br>左河马放屁往右转，右河马放屁往左转，一起放直行加速，屁量耗尽要轮流回气。<br>躲礁石、旋转木桩和尖刺，别被旋涡卷走，别掉下悬崖，冲到终点！</p>
-  <div id="custom"><input id="nick" maxlength="6" placeholder="你的昵称"><div id="colorpick"></div></div>
-  <div id="lvlrow"></div>
-  <div id="best"></div>
-  <button class="mbtn green" id="btn-ai">🤖 单人玩（电脑河马陪玩）</button>
-  <button class="mbtn" id="btn-dual">👐 一人双控（A / D 键）</button>
-  <button class="mbtn blue" id="btn-create">🌐 创建联机房间</button>
-  <div id="roomrow"><input id="roomcode" maxlength="4" placeholder="房间码"><button class="mbtn blue" id="btn-join">加入房间</button></div>
-  <div id="menustatus"></div>
-  <p class="small">联机：一个人创建房间，把 4 位房间码发给朋友，朋友输入加入即可，各控制一只河马。<br>手机按住大按钮放屁，电脑可用空格 / A / D 键。</p>
+  <h1>河马放屁闯关</h1>
+  <p id="subtitle">两只河马一张筏，靠放屁漂到终点 💨</p>
+  <div class="card">
+    <div id="custom"><label>昵称</label><input id="nick" maxlength="6" placeholder="你的昵称"><div id="colorpick"></div></div>
+    <div id="lvlrow"></div>
+    <p id="lvldesc"></p>
+    <div class="online">
+      <h3>双人联机 · 和女朋友一起玩</h3>
+      <button id="btn-create">创建房间</button>
+      <div id="roomrow"><input id="roomcode" maxlength="4" placeholder="输入房间码"><button id="btn-join">加入</button></div>
+      <div id="menustatus"></div>
+    </div>
+    <div class="moderow">
+      <button class="modebtn" id="btn-ai"><b>单人试玩</b><span>电脑河马陪你</span></button>
+      <button class="modebtn" id="btn-dual"><b>一人双控</b><span>左右手各一只</span></button>
+    </div>
+    <div class="cardbottom">
+      <button class="pillbtn" id="btn-help">玩法说明</button>
+      <button class="pillbtn" id="btn-sound">🔊 有声音</button>
+    </div>
+    <div id="helptext">两只河马站在同一张圆形木筏上，靠放屁推进和转向：左河马放屁筏子往右转，右河马放屁往左转，一起放直行加速。屁量耗尽要轮流回气。<br>躲礁石、旋转木桩和尖刺，别被旋涡卷走，别掉下悬崖——悬崖只留一侧窄水道，跟着绿色旗子走。碰到陷阱就回起点，计时继续跑。<br>联机：一个人创建房间，把 4 位房间码发给对方，对方输入加入即可，各控制一只河马。手机按住大按钮放屁，电脑可用空格 / A / D 键。</div>
+  </div>
 </div>
 <script>
 "use strict";
@@ -81,17 +159,17 @@ function ensureThree(){if(window.THREE)return Promise.resolve();if(!threeReady)t
 ensureThree().catch(()=>{});
 
 // ---------- 音效（WebAudio 合成） ----------
-let AC=null;
+let AC=null,soundOn=true;
 function audio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 let fartNodes=null;
-function fartStart(){try{const ac=audio();if(fartNodes)return;const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+function fartStart(){if(!soundOn)return;try{const ac=audio();if(fartNodes)return;const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
  o.type='sawtooth';o.frequency.value=90+Math.random()*40;f.type='lowpass';f.frequency.value=400;g.gain.value=0;
  g.gain.linearRampToValueAtTime(.16,ac.currentTime+.05);o.connect(f).connect(g).connect(ac.destination);o.start();
  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=22;lg.gain.value=35;lfo.connect(lg).connect(o.frequency);lfo.start();
  fartNodes={o,g,lfo}}catch(e){}}
 function fartStop(){if(!fartNodes)return;try{const ac=audio();fartNodes.g.gain.linearRampToValueAtTime(0,ac.currentTime+.08);const n=fartNodes;setTimeout(()=>{try{n.o.stop();n.lfo.stop()}catch(e){}},120)}catch(e){}fartNodes=null}
-function beep(freq,dur,type,vol){try{const ac=audio(),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.value=vol||.15;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
-function noiseBurst(dur,vol,freq){try{const ac=audio(),n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+function beep(freq,dur,type,vol){if(!soundOn)return;try{const ac=audio(),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.value=vol||.15;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
+function noiseBurst(dur,vol,freq){if(!soundOn)return;try{const ac=audio(),n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
  const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=freq||900;
  const g=ac.createGain();g.gain.value=vol||.2;src.connect(f).connect(g).connect(ac.destination);src.start()}catch(e){}}
@@ -102,9 +180,9 @@ function sndWin(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.35,'t
 
 // ---------- 关卡 ----------
 const LEVELS=[
- {name:'第1关 · 臭气小溪',len:2600,width:340,rocks:5,spinners:1,spikes:2,cliffs:1,vortex:0,par:[45,70]},
- {name:'第2关 · 礁石峡谷',len:3400,width:300,rocks:8,spinners:3,spikes:3,cliffs:2,vortex:1,par:[60,90]},
- {name:'第3关 · 旋涡大冒险',len:4200,width:270,rocks:10,spinners:4,spikes:3,cliffs:2,vortex:3,par:[75,115]},
+ {name:'第 1 关 · 臭气小溪',short:'臭气小溪',tag:'尖刺+悬崖入门',desc:'河面宽敞，先练配合；小心尖刺和悬崖，碰到就回起点！',len:2600,width:340,rocks:5,spinners:1,spikes:2,cliffs:1,vortex:0,par:[45,70]},
+ {name:'第 2 关 · 礁石峡谷',short:'礁石峡谷',tag:'窄道+双悬崖',desc:'河道变窄、礁石更多；双悬崖要认准绿色旗子的窄水道！',len:3400,width:300,rocks:8,spinners:3,spikes:3,cliffs:2,vortex:1,par:[60,90]},
+ {name:'第 3 关 · 旋涡大冒险',short:'旋涡大冒险',tag:'旋涡+陷阱',desc:'旋涡会把筏子吸进去，尖刺和悬崖也一起来，配合要默契！',len:4200,width:270,rocks:10,spinners:4,spikes:3,cliffs:2,vortex:3,par:[75,115]},
 ];
 let levelIdx=0;
 function seededRand(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
@@ -158,11 +236,11 @@ function buildLevel(idx){
 }
 
 // ---------- 玩家外观 ----------
-const COLORS=[0xb8a9c9,0xf2b8c6,0x9fd8a8,0x9ec9f2,0xf7d08a,0xf29b8a];
-const COLOR_CSS=['#b8a9c9','#f2b8c6','#9fd8a8','#9ec9f2','#f7d08a','#f29b8a'];
+const COLORS=[0x9a7bc8,0xf2a7bb,0x8fd0c2,0x7fb3e8,0xf2b879,0xa8d97a];
+const COLOR_CSS=['#9a7bc8','#f2a7bb','#8fd0c2','#7fb3e8','#f2b879','#a8d97a'];
 let myColor=0,myNick=localStorage.getItem('hippo-nick')||'';
-let players=[{nick:'左河马',color:0},{nick:'右河马',color:1}];
-const nickEl=document.getElementById('nick');nickEl.value=myNick;
+let players=[{nick:'河马侠',color:0},{nick:'电脑河马',color:1}];
+const nickEl=document.getElementById('nick');nickEl.value=myNick||'河马侠';myNick=nickEl.value;
 nickEl.onchange=()=>{myNick=nickEl.value.trim();localStorage.setItem('hippo-nick',myNick)};
 const cp=document.getElementById('colorpick');
 COLOR_CSS.forEach((c,i)=>{const b=document.createElement('button');b.className='cdot'+(i===0?' sel':'');b.style.background=c;b.title='河马颜色';
@@ -171,12 +249,17 @@ COLOR_CSS.forEach((c,i)=>{const b=document.createElement('button');b.className='
 // ---------- 游戏状态 ----------
 let mode=null; // ai | dual | host | guest
 let lvl=null,raft=null,gas=[100,100],input=[false,false];
-let startTime=0,elapsed=0,deaths=0,playing=false,finished=false,shake=0,guestState=null,fallT=0;
+let startTime=0,elapsed=0,deaths=0,playing=false,finished=false,shake=0,guestState=null,fallT=0,paused=false,pauseStart=0;
 function resetRaft(){raft={x:0,y:0,vx:0,vy:0,a:0,va:0};gas=[100,100];fallT=0}
 async function startGame(m){
- mode=m;lvl=buildLevel(levelIdx);resetRaft();deaths=0;elapsed=0;startTime=performance.now();playing=true;finished=false;guestState=null;
+ mode=m;lvl=buildLevel(levelIdx);resetRaft();deaths=0;elapsed=0;startTime=performance.now();playing=true;finished=false;guestState=null;paused=false;camPos=null;
  document.getElementById('menu').style.display='none';
+ document.getElementById('pauseOverlay').style.display='none';
+ document.getElementById('hud').style.display='';
+ document.getElementById('controls').style.display='';
  document.getElementById('lvlname').textContent=lvl.name;
+ document.getElementById('pills').innerHTML=players.map(p=>'<span class="pill"><i style="background:'+COLOR_CSS[p.color%COLOR_CSS.length]+'"></i>'+p.nick+'</span>').join('');
+ document.getElementById('keyhint').textContent=(mode==='dual'?'A / D 键 也能放':'空格键 也能放');
  buildControls();
  try{await ensureThree();init3D();buildScene()}catch(e){toast('⚠️ 3D 组件加载失败，检查网络后回菜单重试',4000)}
  toast('出发！💨💨',1200);
@@ -185,7 +268,7 @@ function toast(msg,ms){const t=document.getElementById('toast');t.innerHTML=msg;
 
 // ---------- 物理（房主/单人跑，客人只渲染同步状态） ----------
 function step(dt){
- if(!playing||finished||!raft)return;
+ if(!playing||finished||!raft||paused)return;
  if(fallT>0){fallT-=dt;if(fallT<=0){resetRaft()}return}
  if(mode==='guest'){
    if(guestState){const g=guestState;
@@ -215,7 +298,6 @@ function step(dt){
      raft.va+=dir*torque*dt;
      raft.vx+=Math.sin(raft.a)*thrust*dt;
      raft.vy-=Math.cos(raft.a)*thrust*dt;
-     spawnGas(i);
    }else gas[i]=Math.min(100,gas[i]+26*dt);
  }
  raft.va*=Math.pow(.12,dt);raft.a+=raft.va*dt;
@@ -263,23 +345,30 @@ function onFinish(t){
  const key='hippo-best-'+levelIdx,prev=parseFloat(localStorage.getItem(key)||'0');
  let msg='🏁 到达终点！'+'⭐'.repeat(stars)+'<br>用时 <b>'+t.toFixed(1)+'s</b>，回起点 '+deaths+' 次';
  if(!prev||t<prev){localStorage.setItem(key,t);msg+='<br>🎉 新纪录！'}else msg+='<br>最佳纪录 '+prev.toFixed(1)+'s';
- msg+='<br><span class="small">点左上角 🏠 回菜单换关</span>';
+ msg+='<br><span class="small">点右上角 ⏸ 回菜单换关</span>';
  toast(msg,6000);refreshBest();
 }
 function refreshBest(){
- const parts=LEVELS.map((L,i)=>{const v=parseFloat(localStorage.getItem('hippo-best-'+i)||'0');return '第'+(i+1)+'关 '+(v?v.toFixed(1)+'s':'—')});
- document.getElementById('best').textContent='🏆 最佳成绩：'+parts.join(' · ');
+ document.querySelectorAll('.lvl .lb').forEach((el,i)=>{
+   const v=parseFloat(localStorage.getItem('hippo-best-'+i)||'0');
+   el.textContent=v?('最佳 '+v.toFixed(1)+'s'):'还没通关';
+ });
 }
 
 // ---------- 3D 场景（three.js） ----------
 // 游戏坐标 -> 3D：X=x/10，Z=y/10（前方为 -Z），Y 向上
 const S=0.1;
-let renderer=null,scene=null,camera=null,raftGroup=null,hippos=[],spinMeshes=[],vortexMeshes=[],waterMat=null,gasPts=null,gasData=[];
+let renderer=null,scene=null,camera=null,raftGroup=null,hippos=[],spinMeshes=[],vortexMeshes=[],waterMat=null;
+let trailPool=[],trailCursor=0,spawnAcc=[0,0],puffTex=null;
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.42:r,metalness:0})}
 function nameSprite(text){
  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
- g.font='bold 34px sans-serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(0,0,0,.65)';
- g.strokeText(text,128,42);g.fillStyle='#fff';g.fillText(text,128,42);
+ g.fillStyle='rgba(18,58,72,.78)';
+ g.beginPath();
+ if(g.roundRect)g.roundRect(28,8,200,48,24);else g.rect(28,8,200,48);
+ g.fill();
+ g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#fff';g.fillText(text,128,34);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
  sp.scale.set(4.4,1.1,1);return sp;
 }
@@ -317,8 +406,14 @@ function makeTree(rnd){
  const g=new THREE.Group();
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.4,1.8,8),mat(0x7d5227));trunk.position.y=.9;g.add(trunk);
  const greens=[0x2fb457,0x3ec96b,0x27a24b];
- [[0,3.4,0,1.65],[-.95,2.7,.25,1.05],[.95,2.8,-.2,1.1],[0,4.6,0,1.15]].forEach((p,i)=>{
-   const c=new THREE.Mesh(new THREE.SphereGeometry(p[3],16,12),mat(greens[i%3]));c.position.set(p[0],p[1],p[2]);g.add(c)});
+ if(rnd()<.45){ // 低多边形松树
+   [[2.0,2.6],[1.55,4.1],[1.05,5.5]].forEach((p,i)=>{
+     const cone=new THREE.Mesh(new THREE.ConeGeometry(p[0],2.6,7),mat(greens[i%3],.8));
+     cone.position.y=p[1];g.add(cone)});
+ }else{ // 球形树
+   [[0,3.4,0,1.65],[-.95,2.7,.25,1.05],[.95,2.8,-.2,1.1],[0,4.6,0,1.15]].forEach((p,i)=>{
+     const c=new THREE.Mesh(new THREE.SphereGeometry(p[3],14,10),mat(greens[i%3]));c.position.set(p[0],p[1],p[2]);g.add(c)});
+ }
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
  const s=.8+rnd()*.9;g.scale.set(s,s,s);return g;
 }
@@ -346,7 +441,7 @@ function buildScene(){
  scene.add(sun);scene.userData.sun=sun;
  const half=lvl.width/2,len=lvl.len;
  // 水面
- waterMat=new THREE.MeshStandardMaterial({color:0x25b8e8,roughness:.22,metalness:.05,transparent:true,opacity:.94});
+ waterMat=new THREE.MeshStandardMaterial({color:0x3ec6e0,roughness:.22,metalness:.05,transparent:true,opacity:.94});
  const water=new THREE.Mesh(new THREE.PlaneGeometry(lvl.width*S,(len+500)*S),waterMat);
  water.rotation.x=-Math.PI/2;water.position.set(0,0,(-len/2+80)*S);water.receiveShadow=true;scene.add(water);
  // 两岸草地 + 树
@@ -383,6 +478,11 @@ function buildScene(){
  };
  arch(40,0x2ecc71,0x27ae60,'🚩 起点');
  arch(lvl.finishY,0x222222,0xffd94d,'🏁 终点');
+ // 起点绿色横幅带 + 黑白格子线
+ const banner=new THREE.Mesh(new THREE.BoxGeometry(lvl.width*S,.14,4.2),mat(0x1f9d55));
+ banner.position.set(0,.07,40*S);scene.add(banner);
+ for(let i=0;i<12;i++){const sq=new THREE.Mesh(new THREE.BoxGeometry(lvl.width*S/12,.12,1.6),mat(i%2?0x111111:0xffffff));
+   sq.position.set(-half*S+(i+.5)*lvl.width*S/12,.08,20*S);scene.add(sq)}
  // 终点格子线
  for(let i=0;i<12;i++){const sq=new THREE.Mesh(new THREE.BoxGeometry(lvl.width*S/12,.12,1.6),mat(i%2?0x111111:0xffffff));
    sq.position.set(-half*S+(i+.5)*lvl.width*S/12,.08,lvl.finishY*S);scene.add(sq)}
@@ -455,40 +555,54 @@ function buildScene(){
  // 木筏 + 河马
  raftGroup=makeRaft();scene.add(raftGroup);
  hippos=players.map((p,i)=>{const h=makeHippo(p.color,p.nick);h.position.set(i===0?-2:2,.85,.4);raftGroup.add(h);return h});
- // 臭气粒子
- gasData=[];
- const N=420,pos=new Float32Array(N*3);
- for(let i=0;i<N;i++){pos[i*3+1]=-50;gasData.push({life:0,vx:0,vy:0,vz:0})}
- const geo=new THREE.BufferGeometry();
- geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
- gasPts=new THREE.Points(geo,new THREE.PointsMaterial({color:0x78dc50,size:1.5,transparent:true,opacity:.65,depthWrite:false}));
- scene.add(gasPts);
-}
-let gasCursor=0;
-function spawnGas(i){
- if(!gasPts||!raft)return;
- const side=i===0?-2:2;
- const cos=Math.cos(raft.a),sin=Math.sin(raft.a);
- // 河马屁股位置（筏后方 +Z 局部）
- const lx=side,lz=2.2;
- const wx=raft.x+(lx*cos+lz*sin)/S*S; // 保持游戏坐标换算简单
- const gx=(raft.x+ (lx*cos+lz*sin)*10)*S, gz=(raft.y+(-lx*sin+lz*cos)*10)*S;
- const pos=gasPts.geometry.attributes.position;
- for(let k=0;k<3;k++){
-   const idx=gasCursor;gasCursor=(gasCursor+1)%gasData.length;
-   pos.setXYZ(idx,gx+(Math.random()-.5)*.8,1.6+Math.random()*.6,gz+(Math.random()-.5)*.8);
-   gasData[idx]={life:1,vx:-sin*7+(Math.random()-.5)*3,vy:1.6+Math.random(),vz:cos*7+(Math.random()-.5)*3};
+ // 放屁尾迹粒子池（世界坐标，拖在筏后扩散变淡）
+ trailPool=[];trailCursor=0;spawnAcc=[0,0];
+ if(!puffTex)puffTex=makePuffTexture();
+ for(let i=0;i<280;i++){
+   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0x8fe35f,transparent:true,opacity:0,depthWrite:false}));
+   sp.position.y=-60;sp.scale.setScalar(.1);scene.add(sp);
+   trailPool.push({sp,life:0,max:1,vx:0,vy:0,vz:0,s0:1,s1:3});
  }
+}
+function makePuffTexture(){
+ const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ [[64,64,58],[42,52,34],[86,50,36],[52,84,32],[82,82,30]].forEach(b=>{
+   const gr=g.createRadialGradient(b[0],b[1],2,b[0],b[1],b[2]);
+   gr.addColorStop(0,'rgba(190,245,140,.85)');
+   gr.addColorStop(.55,'rgba(130,225,90,.45)');
+   gr.addColorStop(1,'rgba(120,220,80,0)');
+   g.fillStyle=gr;g.beginPath();g.arc(b[0],b[1],b[2],0,7);g.fill();
+ });
+ return new THREE.CanvasTexture(c);
+}
+function spawnGas(i){
+ if(!trailPool.length||!raft)return;
+ const side=i===0?-2:2,cos=Math.cos(raft.a),sin=Math.sin(raft.a);
+ // 河马屁股世界位置（局部 lx=±2, lz=1.9 在筏后方；raftGroup.rotation.y=-a）
+ const lx=side,lz=1.9;
+ const wx=raft.x*S+(lx*cos-lz*sin),wz=raft.y*S+(lx*sin+lz*cos);
+ const p=trailPool[trailCursor];trailCursor=(trailCursor+1)%trailPool.length;
+ p.life=p.max=.9+Math.random()*.7;
+ p.sp.position.set(wx+(Math.random()-.5)*.7,1.5+Math.random()*.7,wz+(Math.random()-.5)*.7);
+ // 往筏后方喷（-sin, +cos 为后方），带一点上飘和随机扩散，留在原地形成尾迹
+ const back=5+Math.random()*3.5;
+ p.vx=-sin*back+(Math.random()-.5)*2.4;
+ p.vz=cos*back+(Math.random()-.5)*2.4;
+ p.vy=1.1+Math.random()*1.3;
+ p.s0=.9+Math.random()*.6;p.s1=3.2+Math.random()*1.6;
+ p.sp.material.rotation=Math.random()*6.28;
 }
 function updateGas(dt){
- if(!gasPts)return;
- const pos=gasPts.geometry.attributes.position;
- for(let i=0;i<gasData.length;i++){const p=gasData[i];if(p.life<=0)continue;
-   p.life-=dt*1.3;
-   if(p.life<=0){pos.setY(i,-50);continue}
-   pos.setXYZ(i,pos.getX(i)+p.vx*dt,pos.getY(i)+p.vy*dt,pos.getZ(i)+p.vz*dt);
+ for(const p of trailPool){
+   if(p.life<=0)continue;
+   p.life-=dt;
+   if(p.life<=0){p.sp.material.opacity=0;p.sp.position.y=-60;continue}
+   const t=1-p.life/p.max; // 0 新生 -> 1 消散
+   p.sp.position.x+=p.vx*dt;p.sp.position.y+=p.vy*dt;p.sp.position.z+=p.vz*dt;
+   p.vx*=Math.pow(.25,dt);p.vz*=Math.pow(.25,dt);p.vy*=Math.pow(.5,dt);
+   p.sp.scale.setScalar(p.s0+(p.s1-p.s0)*t);
+   p.sp.material.opacity=.78*(1-t)*(t<.12?t/.12:1);
  }
- pos.needsUpdate=true;
 }
 let camPos=null;
 function render3D(dt,now){
@@ -507,6 +621,12 @@ function render3D(dt,now){
  for(const sm of spinMeshes)sm.g.rotation.y=-(sm.o.ph+elapsed*sm.o.sp);
  for(const vm of vortexMeshes)vm.g.rotation.y-=dt*2.4;
  if(waterMat)waterMat.color.offsetHSL(0,0,Math.sin(now*.001)*.0006);
+ if(playing&&!finished&&!paused&&fallT<=0){
+   for(let i=0;i<2;i++)if(input[i]&&gas[i]>0){
+     spawnAcc[i]+=dt*55;
+     while(spawnAcc[i]>=1){spawnAcc[i]-=1;spawnGas(i)}
+   }
+ }
  updateGas(dt);
  // 相机跟随：筏后上方看向前方
  const back=30,up=19;
@@ -527,21 +647,24 @@ function render3D(dt,now){
 // ---------- 控制 ----------
 function buildControls(){
  const c=document.getElementById('controls');c.innerHTML='';
- const mk=(label,idx)=>{
-   const col=document.createElement('div');col.className='btncol';
-   const b=document.createElement('button');b.className='fartbtn';b.textContent=label;
+ const mk=(idx,cls)=>{
+   const col=document.createElement('div');col.className='btncol'+(cls?' '+cls:'');
    const bar=document.createElement('div');bar.className='gasbar';bar.innerHTML='<i style="width:100%"></i>';
-   col.appendChild(b);col.appendChild(bar);c.appendChild(col);
+   const b=document.createElement('button');b.className='fartbtn';
+   b.innerHTML='<span class="bignick">'+players[idx].nick+'</span><span class="bigfart">放屁！</span>'+
+     '<span class="bigdir">'+(idx===0?'筏子往右转 ↷':'筏子往左转 ↶')+'</span>'+
+     '<span class="cdot2" style="background:'+COLOR_CSS[players[idx].color%COLOR_CSS.length]+'"></span>';
+   col.appendChild(bar);col.appendChild(b);c.appendChild(col);
    const on=e=>{e.preventDefault();setInput(idx,true);b.classList.add('on')};
    const off=e=>{e.preventDefault();setInput(idx,false);b.classList.remove('on')};
    b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
    b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
    b.addEventListener('contextmenu',e=>e.preventDefault());
  };
- if(mode==='dual'){mk('💨 '+players[0].nick+' (A)',0);mk('💨 '+players[1].nick+' (D)',1)}
- else if(mode==='host')mk('💨 按住放屁！（你控制左河马）',0);
- else if(mode==='guest')mk('💨 按住放屁！（你控制右河马）',1);
- else mk('💨 按住放屁！（你控制左河马）',0);
+ if(mode==='dual'){mk(0,'left');mk(1,'right')}
+ else mk(mode==='guest'?1:0,'');
+ document.getElementById('rescue').style.bottom=mode==='dual'?'calc(238px + env(safe-area-inset-bottom))':'';
+ document.getElementById('keyhint').style.bottom=mode==='dual'?'calc(244px + env(safe-area-inset-bottom))':'';
 }
 function setInput(idx,v){
  if(mode==='guest'){if(idx===1){input[1]=v;sendInput(v)}}
@@ -558,34 +681,94 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();
  if(k==='a')setInput(0,false);if(k==='d')setInput(1,false);
  if(k===' ')setInput(mode==='guest'?1:0,false)});
-document.getElementById('backbtn').onclick=()=>{playing=false;fartStop();cleanupPeer();
- document.getElementById('menu').style.display='flex';document.getElementById('menustatus').textContent='';refreshBest()};
+function applyRescue(){
+ if(!playing||finished)return;
+ deaths++;startTime-=5000;resetRaft();camPos=null;
+ toast('求救成功，回到起点 +5 秒 🆘',1600);
+ if(mode==='host')sendState(false);
+}
+document.getElementById('rescue').onclick=()=>{
+ if(mode==='guest'){if(conn&&conn.open)conn.send({t:'rescue'})}
+ else applyRescue();
+};
+function setPaused(v){
+ if(!playing||finished)return;
+ paused=v;
+ document.getElementById('pauseOverlay').style.display=v?'flex':'none';
+ if(v){pauseStart=performance.now();fartStop()}
+ else if(mode!=='guest')startTime+=performance.now()-pauseStart;
+}
+document.getElementById('hud-pause').onclick=()=>setPaused(true);
+document.getElementById('btn-resume').onclick=()=>setPaused(false);
+function backToMenu(){
+ playing=false;paused=false;fartStop();cleanupPeer();
+ document.getElementById('pauseOverlay').style.display='none';
+ document.getElementById('hud').style.display='none';
+ document.getElementById('controls').style.display='none';
+ document.getElementById('menu').style.display='flex';
+ document.getElementById('menustatus').textContent='';
+ refreshBest();showPreview();
+}
+document.getElementById('btn-menu2').onclick=backToMenu;
+function toggleSound(){
+ soundOn=!soundOn;
+ if(!soundOn)fartStop();
+ document.getElementById('btn-sound').textContent=soundOn?'🔊 有声音':'🔇 没声音';
+ document.getElementById('hud-sound').textContent=soundOn?'🔊':'🔇';
+}
+document.getElementById('btn-sound').onclick=toggleSound;
+document.getElementById('hud-sound').onclick=toggleSound;
+document.getElementById('btn-help').onclick=()=>{
+ const h=document.getElementById('helptext');
+ h.style.display=h.style.display==='block'?'none':'block';
+};
+document.getElementById('roomcode').addEventListener('input',e=>{
+ document.getElementById('btn-join').classList.toggle('ready',e.target.value.trim().length===4);
+});
 
 // ---------- 菜单 ----------
 const lvlrow=document.getElementById('lvlrow');
+function selectLevel(i){
+ levelIdx=i;
+ document.querySelectorAll('.lvl').forEach((x,j)=>x.classList.toggle('sel',j===i));
+ document.getElementById('lvldesc').textContent=LEVELS[i].desc;
+ if(!playing&&renderer)showPreview();
+}
 LEVELS.forEach((L,i)=>{const b=document.createElement('button');b.className='lvl'+(i===0?' sel':'');
- b.textContent=L.name.split('·')[1].trim();
- b.onclick=()=>{levelIdx=i;document.querySelectorAll('.lvl').forEach((x,j)=>x.classList.toggle('sel',j===i))};lvlrow.appendChild(b)});
+ b.innerHTML='<div class="ln">'+L.short+'</div><div class="lt">'+L.tag+'</div><div class="lb">还没通关</div>';
+ b.onclick=()=>selectLevel(i);lvlrow.appendChild(b)});
+document.getElementById('lvldesc').textContent=LEVELS[0].desc;
 function applyMyIdentity(idx){
  players[idx]={nick:myNick||(idx===0?'左河马':'右河马'),color:myColor};
 }
 document.getElementById('btn-ai').onclick=()=>{audio();applyMyIdentity(0);players[1]={nick:'电脑河马',color:(myColor+1)%COLORS.length};startGame('ai')};
 document.getElementById('btn-dual').onclick=()=>{audio();applyMyIdentity(0);players[1]={nick:'右河马',color:(myColor+1)%COLORS.length};startGame('dual')};
 refreshBest();
+function showPreview(){
+ lvl=buildLevel(levelIdx);resetRaft();elapsed=0;deaths=0;camPos=null;
+ if(renderer)buildScene();
+}
+ensureThree().then(()=>{if(!playing){init3D();showPreview()}}).catch(()=>{});
 
 // ---------- 主循环 ----------
 let lastT=performance.now();
+function fmtTime(t){
+ const m=Math.floor(t/60),sec=t-m*60;
+ return m+':'+(sec<10?'0':'')+sec.toFixed(1);
+}
 function loop(now){
  const dt=Math.min((now-lastT)/1000,.05);lastT=now;
  step(dt);
  if(playing&&raft){
-   document.getElementById('timer').textContent=elapsed.toFixed(1);
+   document.getElementById('timer').textContent=fmtTime(elapsed);
    document.getElementById('deaths').textContent=deaths;
+   const prog=Math.max(0,Math.min(1,-raft.y/lvl.len));
+   document.getElementById('proghippo').style.left=(2+prog*92)+'%';
    const bars=document.querySelectorAll('.gasbar i');
    if(mode==='dual')bars.forEach((el,i)=>el.style.width=gas[i]+'%');
    else if(bars[0])bars[0].style.width=gas[mode==='guest'?1:0]+'%';
-   render3D(dt,now);
  }
+ if(raft&&renderer&&scene)render3D(paused?0:dt,now);
  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -612,6 +795,7 @@ document.getElementById('btn-create').onclick=async()=>{
        startGame('host');
        conn.send({t:'start',lvl:levelIdx,host:players[0]})}
      else if(d.t==='input'){input[1]=d.v;if(d.v)fartStart();else if(!input[0])fartStop()}
+     else if(d.t==='rescue'){applyRescue()}
    });
    conn.on('close',()=>toast('朋友断开连接了 😢',3000));
  });

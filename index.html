@@ -28,21 +28,21 @@ button{font-family:inherit;cursor:pointer}
 #rescue{position:absolute;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:none;background:rgba(18,58,72,.78);color:#fff;font-size:16px;font-weight:bold;line-height:1.25;pointer-events:auto;box-shadow:0 4px 14px rgba(0,60,80,.3);z-index:7}
 #keyhint{position:absolute;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));width:76px;text-align:right;font-size:15px;font-weight:bold;text-shadow:0 1px 4px rgba(0,60,80,.6)}
 /* ---- 放屁按钮 ---- */
-#controls{position:absolute;left:0;right:0;bottom:0;height:280px;z-index:6;pointer-events:none}
+#controls{position:absolute;left:0;right:0;bottom:0;height:215px;z-index:6;pointer-events:none}
 .btncol{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
 .btncol.left{left:14px;transform:none}
 .btncol.right{left:auto;right:14px;transform:none}
-.gasbar{width:172px;height:12px;background:rgba(255,255,255,.55);border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
-.btncol.left .gasbar,.btncol.right .gasbar{width:138px}
+.gasbar{width:130px;height:10px;background:rgba(255,255,255,.55);border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.btncol.left .gasbar,.btncol.right .gasbar{width:104px}
 .gasbar i{display:block;height:100%;background:linear-gradient(90deg,#8ee06a,#4fbf3a);border-radius:999px}
-.fartbtn{position:relative;width:190px;height:190px;border-radius:50%;border:6px solid rgba(255,255,255,.9);background:radial-gradient(circle at 35% 30%,#b9f58d,#63cc46 65%,#45ad32);color:#fff;box-shadow:0 8px 22px rgba(30,110,40,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none;touch-action:none}
+.fartbtn{position:relative;width:142px;height:142px;border-radius:50%;border:6px solid rgba(255,255,255,.9);background:radial-gradient(circle at 35% 30%,#b9f58d,#63cc46 65%,#45ad32);color:#fff;box-shadow:0 8px 22px rgba(30,110,40,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none;touch-action:none}
 .fartbtn:active,.fartbtn.on{transform:scale(.95);background:radial-gradient(circle at 35% 30%,#d9ffb8,#7ede57 65%,#4fbf3a)}
-.btncol.left .fartbtn,.btncol.right .fartbtn{width:150px;height:150px}
-.bignick{font-size:15px;font-weight:bold;opacity:.95}
-.bigfart{font-size:46px;font-weight:900;line-height:1.05;text-shadow:0 2px 0 rgba(30,110,40,.5)}
-.btncol.left .bigfart,.btncol.right .bigfart{font-size:35px}
-.bigdir{font-size:16px;font-weight:bold}
-.fartbtn .cdot2{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.btncol.left .fartbtn,.btncol.right .fartbtn{width:112px;height:112px}
+.bignick{font-size:13px;font-weight:bold;opacity:.95}
+.bigfart{font-size:34px;font-weight:900;line-height:1.05;text-shadow:0 2px 0 rgba(30,110,40,.5)}
+.btncol.left .bigfart,.btncol.right .bigfart{font-size:26px}
+.bigdir{font-size:13px;font-weight:bold}
+.fartbtn .cdot2{position:absolute;top:3px;right:3px;width:27px;height:27px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 /* ---- 菜单 ---- */
 #menu{position:fixed;inset:0;z-index:10;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:11vh 12px 26px;background:linear-gradient(rgba(140,215,250,.35),rgba(140,215,250,0) 42%)}
 #menu h1{margin:0;font-size:clamp(40px,11vw,58px);font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 3px 0 #2e9e5b,0 6px 0 rgba(46,158,91,.55),0 10px 22px rgba(0,80,60,.35)}
@@ -92,7 +92,7 @@ button{font-family:inherit;cursor:pointer}
 @media(max-width:480px){
  .card{padding:14px}.cdot{width:35px;height:35px;border-width:3px}#nick{flex-basis:76px;width:76px}
  .lvl{padding:9px}.lvl .ln{font-size:16px}.lvl .lt{font-size:12px}
- .fartbtn{width:176px;height:176px}.btncol.left .fartbtn,.btncol.right .fartbtn{width:138px;height:138px}
+ .fartbtn{width:132px;height:132px}.btncol.left .fartbtn,.btncol.right .fartbtn{width:104px;height:104px}
  #progress{width:30vw}#pills{top:calc(88px + env(safe-area-inset-top))}
  #rescue{width:68px;height:68px;font-size:14px}
 }
